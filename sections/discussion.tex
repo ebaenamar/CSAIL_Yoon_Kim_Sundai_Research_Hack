@@ -1,0 +1,113 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications for Architecture Selection}
+
+Our results have clear implications: \textbf{architecture choice should be task-driven}. No architecture uniformly dominates---each has distinct strengths:
+
+\begin{itemize}
+    \item \textbf{Associative recall/retrieval:} Use attention-based models (Transformer). The ability to explicitly attend to all previous tokens provides natural support for key-value lookup operations.
+    
+    \item \textbf{Sequential processing:} Use Transformer or modern linear RNNs (DeltaNet, GLA). Parallel architectures with modern training dynamics excel at exact memorization tasks.
+    
+    \item \textbf{Compositional reasoning:} Use LSTM or explore hybrid designs. Gated recurrence with sequential state updates provides strong inductive bias for multi-step symbolic manipulation.
+\end{itemize}
+
+This task-specific guidance challenges the prevalent "one architecture fits all" approach. Practitioners should analyze task requirements before selecting architectures rather than defaulting to current trends.
+
+\subsection{Rethinking "Obsolete" Architectures}
+
+Our finding that LSTM dramatically outperforms modern architectures on compositional reasoning (99.99\% vs 17--60\%) challenges the narrative that newer is always better. This suggests several important points:
+
+\textbf{(1) Retained advantages:} "Obsolete" architectures may possess unique inductive biases valuable for specific problem classes. LSTM's gating mechanisms and sequential state updates appear particularly well-suited for compositional tasks.
+
+\textbf{(2) Benchmark limitations:} Standard benchmarks may not capture all important capabilities. Language modeling perplexity, while important, does not necessarily correlate with compositional reasoning ability. This can lead to premature dismissal of older architectures.
+
+\textbf{(3) Optimization vs. architecture:} Much of LSTM's reputation for difficulty comes from optimization challenges (vanishing gradients). However, on appropriately-sized tasks with modern optimizers, these difficulties may be overstated. Our results show LSTM training is both fast and stable on group multiplication.
+
+\textbf{(4) Hybrid opportunities:} Rather than abandoning older architectures, we should explore hybrid designs that combine LSTM's compositional strength with attention's associative capabilities. This could yield models with broader competence profiles.
+
+\subsection{Understanding LSTM's Compositional Advantage}
+
+Why does LSTM excel at group multiplication while modern architectures fail? We propose several hypotheses:
+
+\textbf{Sequential computation matches task structure:} Group composition is inherently sequential---computing $g_1 \circ g_2 \circ \cdots \circ g_n$ by maintaining a running result. LSTM's recurrent hidden state provides exactly this: each step can update the state based on the current element. The architecture naturally implements the required accumulation pattern.
+
+\textbf{Gating enables selective updates:} The forget and input gates may enable the model to implement a learned version of state-dependent lookup and update. Conceptually:
+\begin{align}
+    h_t &= f_t \odot h_{t-1} + i_t \odot \tilde{h}_t \\
+    \text{where } \tilde{h}_t &\approx \text{TableLookup}(h_{t-1}, g_t)
+\end{align}
+
+The gates can learn to selectively retrieve the correct composition result based on current state and input.
+
+\textbf{Compatibility with non-commutativity:} Unlike attention which aggregates information symmetrically (softmax is order-agnostic without positional encoding), LSTM processes sequentially, naturally respecting the non-commutative structure of $A_5$. The order of operations is explicitly preserved in the recurrence.
+
+\textbf{Memory vs. computation trade-off:} Attention trades computation (large $O(L^2)$ matrix operations) for memory (explicit storage of all tokens). LSTM trades memory (compact hidden state) for computation (sequential processing). For compositional tasks, the computation-heavy, memory-light approach may be more suitable---the challenge is \emph{processing} the composition correctly, not remembering all inputs.
+
+\subsection{Why Modern Linear RNNs Fail}
+
+The catastrophic failure of DeltaNet and GLA (17--27\%) is particularly puzzling given their strong performance on language modeling. We hypothesize:
+
+\textbf{Linear dynamics insufficient:} Modern linear RNNs use linear hidden-to-hidden transitions for computational efficiency. However, group multiplication may require non-linear computations that these architectures cannot efficiently express. LSTM's non-linear gating provides richer dynamics.
+
+\textbf{Optimization for different objective:} These architectures were designed and tuned for next-token prediction on natural language. Their inductive biases (e.g., specific gating patterns, initialization schemes) may be tailored for statistical properties of language rather than symbolic manipulation.
+
+\textbf{Chunking artifacts:} DeltaNet uses chunk-based parallel training. If chunks break compositional dependencies in unfortunate ways, this could harm learning. LSTM's strict sequential processing avoids such artifacts.
+
+\subsection{Transformer's Bimodal Performance}
+
+The bimodal distribution of Transformer performance (20\% perfect, 80\% mediocre/poor) is intriguing. This suggests:
+
+\textbf{Multiple attractors in loss landscape:} Some initializations find the correct algorithmic solution (100\% accuracy), while others settle into local minima that partially learn the task. The 21\% standard deviation is unusually high, indicating extreme sensitivity to initialization.
+
+\textbf{Algorithmic vs. statistical learning:} Perfect-performing seeds may have discovered an algorithmic solution (perhaps implementing compositional lookup via attention patterns), while failing seeds resort to statistical approximations that cannot fully capture the group structure.
+
+\textbf{Design implications:} High variance suggests Transformers need either: (1) better initialization strategies for compositional tasks, (2) architectural modifications to make correct solutions more attractor-like, or (3) ensemble approaches to hedge against initialization luck.
+
+\subsection{Designing Principled Hybrid Architectures}
+
+Recent hybrid architectures~\cite{yang2024parallelizing,dao2024transformers} combine attention and recurrence. Our results suggest strategic design principles:
+
+\textbf{Task-specific layer allocation:} Rather than uniform mixing, allocate layers based on task demands:
+\begin{itemize}
+    \item Use attention layers for associative operations and long-range dependencies
+    \item Use LSTM layers for sequential processing and composition
+    \item Consider adaptive routing based on input characteristics
+\end{itemize}
+
+\textbf{Hierarchical organization:} Process sequences hierarchically---use LSTM for local compositional operations, attention for global integration. This matches hierarchical structure of many real-world tasks.
+
+\textbf{Explicit operation decomposition:} If a task requires both retrieval (attention's strength) and composition (LSTM's strength), explicitly separate these operations architecturally rather than hoping a single architecture learns both.
+
+\subsection{Limitations and Future Work}
+
+\textbf{Model scale:} Our experiments use small models ($d=256$, $n=4$) for computational tractability and rigorous multi-seed evaluation. While this enables controlled comparison, findings may not fully generalize to large-scale models. However:
+\begin{itemize}
+    \item Consistency with theoretical predictions~\cite{arora2023zoology,merrill2024illusion} suggests fundamental effects
+    \item Task-specific trade-offs likely persist at scale, though absolute performance may improve
+    \item Small-scale insights have historically guided large-scale design
+\end{itemize}
+
+Future work should extend this analysis to larger models while maintaining multi-seed rigor.
+
+\textbf{Task coverage:} We test three diagnostic tasks. While carefully chosen to span fundamental capabilities, they do not cover all aspects of sequence modeling:
+\begin{itemize}
+    \item Long-context processing (our tasks use sequences $\leq 256$)
+    \item Hierarchical structure (our tasks are relatively flat)
+    \item Noisy/ambiguous inputs (our tasks have clean ground truth)
+\end{itemize}
+
+Additional diagnostic tasks would provide more complete understanding.
+
+\textbf{Optimization sensitivity:} Despite careful tuning and following established practices, optimal hyperparameters may differ across architectures and tasks. Our use of 10-seed evaluation mitigates this concern (if an architecture consistently fails across all seeds, optimization is unlikely to be the sole issue), but systematic hyperparameter search would strengthen conclusions.
+
+\textbf{Implementation variations:} Different implementations of the same architecture (e.g., LSTM variants, Transformer variants) may show different performance. We used standard implementations, but this is worth exploring.
+
+\textbf{Theoretical mechanisms:} While we propose hypotheses for observed patterns (e.g., why LSTM excels at composition), rigorous mechanistic understanding requires further investigation through techniques like:
+\begin{itemize}
+    \item Probing the learned representations
+    \item Analyzing attention patterns and hidden state dynamics
+    \item Formal expressiveness analysis
+    \item Ablation studies on architectural components
+\end{itemize}

@@ -1,0 +1,44 @@
+\section{Introduction}
+\label{sec:intro}
+
+The landscape of sequence modeling has undergone rapid transformation. While Transformers~\cite{vaswani2017attention} revolutionized NLP through self-attention, their quadratic complexity has motivated development of alternative architectures. This has led to a resurgence of linear-time recurrent models, including modern state-space models (SSMs) like S4~\cite{gu2022efficiently}, Mamba~\cite{gu2023mamba}, and linear attention variants like DeltaNet~\cite{yang2024parallelizing} and GLA~\cite{yang2024gated}.
+
+However, recent work suggests different architectures may possess fundamentally different computational capabilities. \citet{arora2023zoology} showed Transformers naturally solve associative recall where recurrent models struggle. Conversely, \citet{merrill2024illusion} showed Transformers have theoretical limitations on compositional generalization that RNNs can overcome. This raises a critical question: \textbf{Do different sequence model architectures exhibit systematic task-specific performance trade-offs?}
+
+\subsection{Motivation}
+
+Understanding task-specific architectural strengths is crucial because:
+
+\noindent\textbf{(1) Benchmark saturation:} Modern architectures achieve near-identical performance on standard benchmarks, making it difficult to understand fundamental differences~\cite{tay2020long}.
+
+\noindent\textbf{(2) Hybrid design:} Recent work combining attention and recurrence~\cite{yang2024parallelizing} suggests leveraging complementary strengths may be beneficial, but principled design requires understanding what each component provides.
+
+\noindent\textbf{(3) Resource constraints:} When computational budgets are limited, choosing the right architecture for specific requirements becomes critical.
+
+\noindent\textbf{(4) Theoretical understanding:} Identifying capability gaps can guide theoretical analysis of what computations different architectures efficiently perform.
+
+\subsection{Our Approach: Diagnostic Tasks}
+
+Rather than evaluating on complex natural language tasks with confounding factors, we employ \emph{diagnostic tasks} that isolate specific capabilities:
+
+\begin{itemize}
+    \item \textbf{Multi-Query Associative Recall (MQAR):} Tests ability to store and retrieve key-value associations---fundamental to attention mechanisms~\cite{arora2023zoology}.
+    
+    \item \textbf{Copy Task:} Evaluates sequential processing and exact memorization---canonical benchmark for recurrent architectures~\cite{hochreiter1997long}.
+    
+    \item \textbf{Group Multiplication:} Probes multi-step compositional reasoning by computing compositions in alternating group $A_5$---tests symbolic manipulation without linguistic confounds.
+\end{itemize}
+
+These tasks are \emph{interpretable} (clear objectives), \emph{controlled} (minimal confounds), and \emph{complementary} (test distinct capabilities).
+
+\subsection{Key Contributions}
+
+\textbf{1. Strong task-specificity:} We demonstrate performance gaps of 5--120$\times$ between architectures, showing architectural choice profoundly impacts task-specific performance.
+
+\textbf{2. Surprising LSTM dominance:} Counter to conventional wisdom, LSTM achieves near-perfect (99.99\%$\pm$0.00\%) accuracy on group multiplication with remarkable robustness across 10 random seeds, while modern architectures fail catastrophically (17--60\%).
+
+\textbf{3. Transformer instability:} We reveal high variance in Transformer optimization on compositional tasks, with bimodal performance distributions.
+
+\textbf{4. Methodological rigor:} Our experiments employ 10 independent seeds for main results, controlled model capacity (d=256, n=4), and careful hyperparameter tuning.
+
+\textbf{5. Actionable insights:} Architecture selection should be task-driven, hybrid architectures should strategically combine complementary strengths, and "obsolete" architectures may retain unique advantages.

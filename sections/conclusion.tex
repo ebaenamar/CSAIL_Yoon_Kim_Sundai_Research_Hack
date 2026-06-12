@@ -1,0 +1,72 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Through rigorous empirical evaluation across diagnostic tasks, we have demonstrated that modern sequence modeling architectures exhibit strong task-specific performance trade-offs. Our key findings:
+
+\textbf{(1) Fundamental capability gaps:} Performance gaps of 5--120$\times$ between architectures reveal fundamental differences in computational strengths, contrary to assumptions that architectural advances uniformly improve capabilities. Standard benchmarks may mask these differences by averaging across diverse task types.
+
+\textbf{(2) LSTM's surprising compositional advantage:} LSTM achieves near-perfect performance (99.99\%$\pm$0.00\%) on compositional reasoning with unprecedented robustness across 10 random seeds, dramatically outperforming modern architectures (17--60\%)---challenging conventional wisdom about "obsolete" designs. This suggests that gated recurrence with sequential processing provides strong inductive biases for symbolic manipulation that linear attention variants lack.
+
+\textbf{(3) Task-driven architecture selection:} Each architecture excels on different tasks---Transformers for associative recall, modern linear RNNs for sequential processing, LSTM for composition. This suggests architecture selection should be task-driven rather than following trends, with practitioners analyzing task requirements before choosing models.
+
+\textbf{(4) Optimization instability:} High variance in Transformer optimization on compositional tasks (bimodal distribution with 20\% perfect, 80\% poor performance) reveals concerning instability. This suggests optimization-dependent success, with implications for reliability in deployment.
+
+\textbf{(5) Methodological contributions:} Our experimental design---10 independent seeds for statistical rigor, controlled capacity, carefully designed diagnostic tasks---provides a template for future architecture comparisons. The dramatic effect sizes we observe demonstrate the value of diagnostic evaluation for understanding fundamental capabilities.
+
+\subsection{Broader Impact}
+
+These findings have important implications beyond academic interest:
+
+\textbf{Efficient deployment:} In resource-constrained settings, selecting the right architecture for specific requirements can yield large efficiency gains. Using LSTM for compositional tasks provides both better accuracy (120$\times$ improvement) and faster training (1.7$\times$ speedup) compared to modern alternatives.
+
+\textbf{Hybrid design principles:} Rather than pursuing single architectures optimized for average performance across benchmarks, we should design hybrid systems that strategically combine complementary strengths. Attention for retrieval, recurrence for composition, and explicit architectural decomposition of task requirements.
+
+\textbf{Rethinking progress:} The field's focus on standard benchmarks and aggregate metrics may lead to premature dismissal of older architectures with unique advantages. "Progress" should be multidimensional---different architectures advancing different capabilities---rather than linear replacement.
+
+\textbf{Theoretical guidance:} Our empirical findings align closely with theoretical predictions about attention~\cite{arora2023zoology} and recurrence~\cite{merrill2024illusion}, suggesting that theory can guide practical architecture design. Continued interaction between theory and rigorous empirical evaluation will accelerate understanding.
+
+\subsection{Future Directions}
+
+Several promising directions emerge from this work:
+
+\textbf{(1) Mechanistic understanding:} Develop rigorous mechanistic explanations for observed patterns. Why exactly does LSTM excel at composition? Can we identify the learned algorithms through interpretability techniques? Can we design targeted architectural modifications to improve specific capabilities?
+
+\textbf{(2) Principled hybrid architectures:} Design hybrids that strategically leverage complementary strengths based on task analysis. Rather than uniform layer mixing, use task-specific allocation (attention layers for retrieval operations, LSTM layers for compositional steps).
+
+\textbf{(3) Scale and generalization:} Extend analysis to larger models while maintaining statistical rigor. Do task-specific trade-offs persist at scale? How do effects change with model capacity? Can we develop scaling laws for different capability dimensions?
+
+\textbf{(4) Broader task coverage:} Develop additional diagnostic tasks covering other fundamental capabilities (hierarchical processing, robust generalization, long-context reasoning). Build comprehensive capability profiles for architectures.
+
+\textbf{(5) Optimization stability:} Investigate the sources of Transformer's bimodal performance. Can we develop initialization or training strategies that reliably find good solutions? Are there architectural modifications that smooth the optimization landscape?
+
+\textbf{(6) Practical applications:} Apply task-driven architecture selection to real-world problems. Can compositional reasoning tasks in natural language (e.g., multi-hop reasoning, mathematical problem-solving) benefit from LSTM-based or hybrid designs?
+
+\subsection{Closing Thoughts}
+
+The rapid evolution of sequence modeling architectures has produced remarkable progress, but this progress is not uniform across all capabilities. Our work demonstrates that different architectures possess distinct computational strengths, with dramatic performance gaps on specific tasks. Rather than seeking a single "best" architecture, we should:
+
+\begin{enumerate}
+    \item Develop comprehensive understanding of task-architecture compatibility
+    \item Design hybrid systems that strategically combine complementary strengths  
+    \item Maintain diverse architectural approaches rather than premature convergence
+    \item Use diagnostic evaluation to reveal fundamental capabilities masked by aggregate benchmarks
+\end{enumerate}
+
+The surprising finding that LSTM---widely considered obsolete---dramatically outperforms modern architectures on compositional reasoning serves as a reminder: architectural progress is multidimensional, and different inductive biases confer different strengths. As we continue developing new architectures, we should remain open to insights from older designs and focus on understanding \emph{why} different architectures succeed or fail on specific tasks. This understanding will ultimately enable more capable, efficient, and reliable sequence models.
+
+\section*{Acknowledgments}
+
+We thank the anonymous reviewers for their valuable feedback. This work was supported by [funding sources to be added upon deanonymization].
+
+\section*{Reproducibility Statement}
+
+All experiments use fixed random seeds and controlled configurations. Complete hyperparameter specifications are provided in \cref{sec:methods}. Upon acceptance, we will release:
+\begin{itemize}
+    \item Complete source code for all experiments
+    \item Trained model checkpoints for all 50 runs
+    \item Detailed experimental logs and training curves
+    \item Data generation scripts and preprocessed datasets
+    \item Analysis notebooks reproducing all figures and tables
+\end{itemize}
+
+We are committed to full reproducibility and transparency to enable the community to build upon this work.

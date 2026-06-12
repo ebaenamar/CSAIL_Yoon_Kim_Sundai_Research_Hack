@@ -1,0 +1,26 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Sequence Modeling Architectures}
+
+\textbf{Transformers and Attention.} Since their introduction~\cite{vaswani2017attention}, Transformers have become dominant for sequence modeling, powering state-of-the-art language models~\cite{brown2020language,touvron2023llama}. Their self-attention mechanism enables direct modeling of pairwise interactions, but incurs $O(L^2)$ complexity. Numerous approximations have been proposed~\cite{kitaev2020reformer,wang2020linformer,choromanski2020rethinking}, many revealing connections to recurrent formulations~\cite{katharopoulos2020transformers}.
+
+\textbf{Modern Linear RNNs and SSMs.} The S4 architecture~\cite{gu2022efficiently} sparked renewed interest in recurrent models by matching Transformers on long-range reasoning tasks. Subsequent work produced highly competitive linear-time architectures including Mamba~\cite{gu2023mamba}, Mamba2~\cite{dao2024transformers}, RWKV~\cite{peng2023rwkv}, and linear attention variants~\cite{yang2024parallelizing,yang2024gated}. These models achieve $O(L)$ complexity while maintaining parallelizable training through efficient chunk-based algorithms.
+
+\textbf{Classic RNNs.} LSTMs~\cite{hochreiter1997long} and GRUs~\cite{cho2014learning} were designed to mitigate vanishing gradients through gating mechanisms. While largely superseded by Transformers for most applications, recent theoretical work suggests they retain unique expressiveness properties~\cite{merrill2024illusion}.
+
+\subsection{Capability Comparisons}
+
+\textbf{Associative recall.} \citet{arora2023zoology} introduced the MQAR task and showed Transformers naturally solve it via induction heads~\cite{olsson2022context}, while recurrent models require hidden dimensions scaling with sequence length. Recent work~\cite{jelassi2024recurrent} emphasized importance of careful hyperparameter tuning, showing modern SSMs can solve MQAR with appropriate optimization. Our work confirms these findings while extending the analysis to compositional tasks where the pattern reverses.
+
+\textbf{Theoretical separations.} \citet{merrill2023parallelism} proved formal separations between attention and recurrence in expressive power. \citet{liu2024transformers} showed limitations of Transformers on compositional tasks that RNNs can solve. \citet{sanford2024representational} analyzed representational differences between architectures on specific task classes. Our empirical findings provide concrete evidence for these theoretical predictions.
+
+\textbf{Copy and sequential tasks.} The Copy task has been a canonical RNN benchmark since \citet{hochreiter1997long}. However, recent work~\cite{arjovsky2016unitary,wisdom2016full} showed that even LSTMs can struggle with long sequences without careful initialization. Our surprising finding that modern architectures outperform LSTM on Copy suggests training dynamics may have evolved to favor parallel architectures.
+
+\textbf{Compositional generalization.} Understanding compositional generalization is fundamental to AI~\cite{lake2018generalization}. \citet{csordas2021devil} showed Transformers struggle with systematic compositional tasks. \citet{deletang2023neural} demonstrated that learning group operations tests systematic generalization. Our work extends this by showing stark architectural differences on group multiplication.
+
+\textbf{Empirical comparisons.} Most prior work evaluates architectures on standard benchmarks~\cite{tay2020long,dehghani2023scaling}, where performance differences are often small. Notable exceptions include \citet{fu2024hungry}, who compared architectures on recall-intensive tasks, and \citet{dao2024transformers}, who evaluated Mamba2 on diverse benchmarks. Our work differs by using diagnostic tasks that amplify architectural differences and reveal capability trade-offs.
+
+\subsection{Diagnostic Tasks in ML}
+
+Diagnostic tasks have proven valuable for understanding model capabilities~\cite{linzen2016assessing,gulordava2018colorless,warstadt2020blimp}. \citet{hupkes2020compositionality} provide a comprehensive framework for compositional generalization evaluation. Our work follows this tradition, using carefully designed tasks to isolate and measure specific computational abilities while maintaining statistical rigor through multi-seed evaluation.
